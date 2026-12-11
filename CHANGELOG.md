@@ -6,6 +6,48 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Optional `[connection].engine` setting (default `"sqlserver"`, so existing configuration files
+  keep working). `"postgresql"` is recognized and refused with a clear message until PostgreSQL
+  support lands in 0.5.0 (#25).
+
+### Changed
+- Opening the connection and the allowed-database check moved to the database backend
+  (`SqlServerBackend.connect()`, `backends.connect()`), phase 1 of PostgreSQL support (#25).
+  SQL Server behavior is unchanged; `sprocguard.db.connect()` still works.
+- Catalog introspection (procedures, parameters, references, triggers, first result set, sample
+  values), the static risk rules and the batch that calls the procedure moved to the database
+  backend, phase 2 of PostgreSQL support (#25). No SQL statement changed.
+
+## [0.4.0] - 2026-12-09
+
+### Added
+- `sprocguard list --table NAME` shows only the baselines that watch that table; the name is
+  matched case-insensitively and with or without brackets or schema. `list` output now includes
+  `watched_tables` (#23, thanks @techkayacodes).
+- Tests for `explain_errors()`: SQL Server driver errors reach the AI agent as a clear tool
+  error, and other exceptions pass through unchanged (#17, thanks @techkayacodes).
+- The Spanish README gains the full command list and the MCP tools table (#15).
+- Normalize intervals as exact ISO 8601 durations, arrays/JSON values recursively,
+  and PostgreSQL range bounds without requiring psycopg. Network addresses retain
+  their string form; existing scalar normalization, including bool-to-int, is unchanged (#27, thanks @jwalith4418-Mj).
+- PostgreSQL port of the demo database in `examples/postgres/demo.sql` (#26, thanks @alessiodicomo).
+- `analysis.strip_comments_and_strings_pg()` for PostgreSQL comments, escape strings, double-quoted identifiers, and dollar-quoted bodies/literals (#28, thanks @techkayacodes).
+
+### Changed
+- Clearer message when a procedure is blocked because of table-valued parameters, with a test for that path (#24, thanks @AzalHoseinian).
+- Engine-specific SQL for the protective transaction, the server clock, the current database
+  and table snapshots moved to a new `backends` package (`SqlServerBackend`), the first step
+  towards PostgreSQL support (#25). SQL Server behavior is unchanged.
+- If opening the protective transaction fails halfway, the rollback still runs.
+
+## [0.3.1] - 2026-11-29
+
+### Added
+- Unit tests for `db.normalize_value()` (#6, thanks @O1sumitkumar).
+- Copyable base-branch comparison workflow in `examples/workflows/sprocguard.yml`, linked from the README (#18, thanks @CyberKun).
+- The Spanish README links the copyable workflow too.
+
 ## [0.3.0] - 2026-11-14
 
 ### Added
@@ -63,7 +105,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - MCP server with six tools, an Agent Skill and a Claude Code plugin.
 - Every run happens inside a transaction that is always rolled back.
 
-[Unreleased]: https://github.com/JheysonJhordyHuarauyaRiquelme/sprocguard/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/JheysonJhordyHuarauyaRiquelme/sprocguard/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/JheysonJhordyHuarauyaRiquelme/sprocguard/compare/v0.3.1...v0.4.0
+[0.3.1]: https://github.com/JheysonJhordyHuarauyaRiquelme/sprocguard/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/JheysonJhordyHuarauyaRiquelme/sprocguard/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JheysonJhordyHuarauyaRiquelme/sprocguard/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/JheysonJhordyHuarauyaRiquelme/sprocguard/compare/v0.1.0...v0.1.1

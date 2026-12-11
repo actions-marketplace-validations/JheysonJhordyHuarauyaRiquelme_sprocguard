@@ -167,7 +167,7 @@ sprocguard verify [<proc> ...]                    verify one, several or all bas
                                                   [--markdown-report report.md]
                                                   [--only-failures]
 sprocguard tsqlt <proc>                           generate tSQLt tests (read-only procedures)
-sprocguard list                                   list baselines
+sprocguard list [--table <table>]                 list baselines
 sprocguard serve                                  run the MCP server (stdio)
 ```
 
@@ -191,6 +191,9 @@ It compares against one of two references:
 
 ### Compare with the base branch
 
+Copy [the complete workflow](examples/workflows/sprocguard.yml) into your repository's
+`.github/workflows/` directory and adjust the database script and cases paths.
+
 The action builds the database with the scripts of the base branch, captures baselines with
 your cases files, rebuilds the database with the scripts of the pull request and verifies.
 
@@ -204,7 +207,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: JheysonJhordyHuarauyaRiquelme/sprocguard@v0.3.0
+      - uses: JheysonJhordyHuarauyaRiquelme/sprocguard@v0.4.0
         with:
           mode: base-branch
           cases: db/cases
@@ -225,7 +228,7 @@ compared on the data they build.
 
 ```yaml
       - uses: actions/checkout@v7
-      - uses: JheysonJhordyHuarauyaRiquelme/sprocguard@v0.3.0
+      - uses: JheysonJhordyHuarauyaRiquelme/sprocguard@v0.4.0
         with:
           setup-scripts: |
             db/schema.sql
@@ -343,7 +346,7 @@ odbc = "Driver={ODBC Driver 18 for SQL Server};Server=localhost;Database=DemoSho
 - [ ] tSQLt export with `FakeTable` for procedures that modify data
 - [ ] Table-valued parameters
 - [ ] `sprocguard impact <table>`: verify every procedure that uses a table you are changing
-- [ ] PostgreSQL support
+- [ ] PostgreSQL support (in progress, see [#25](https://github.com/JheysonJhordyHuarauyaRiquelme/sprocguard/issues/25))
 - [x] Publish to PyPI and the MCP Registry
 - [x] GitHub Action that verifies procedures on every pull request
 - [x] List the GitHub Action on the GitHub Marketplace
